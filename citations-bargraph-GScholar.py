@@ -281,6 +281,8 @@ def generate_citation_bargraph(filename, years: list, cit_years: list, name: str
         # Anchor the end of each diagonal label nearest the axis to its tick.
         label_kwargs = {
             'ha': 'right' if rotation % 360 < 180 else 'left',
+            # Upside-down labels: keep the text body below the anchor, off the axis.
+            'va': 'bottom' if 90 < rotation % 360 < 270 else 'top',
             'rotation_mode': 'anchor',
         }
     ax.set_xticklabels(years, rotation=rotation, **label_kwargs)

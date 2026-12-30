@@ -14,7 +14,7 @@ This script relies on `BeautifulSoup` to scrap the HMTL and `matplotlib` to gene
 ## Usage
 
 ```
-usage: citations-bargraph-GScholar.py [-h] [-f FILENAME] [-s start_year] [-e end_year] [-u GSCHOLAR_URL] GSCHOLAR_ID
+usage: citations-bargraph-GScholar.py [-h] [-f FILENAME] [-s start_year] [-e end_year] [-r degrees] [-u GSCHOLAR_URL] GSCHOLAR_ID
 Gets the citation bargraph of a Google Scholar profile 
 
 
@@ -27,6 +27,8 @@ Options:
             Init year of the bargraph
     -e, --year-end=2021
             End year of the bargraph
+    -r, --rotation=DEGREES
+            Rotate the year labels counterclockwise in degrees (default: 90).
     -u, --gscholar-url=https://scholar.google.es/citations?user=
             Google Scholar URL. If it changes, you can use it this parameter
 ```
@@ -38,6 +40,9 @@ $ python3 citations-bargraph-GScholar.py HlQC1OcAAAAJ
 
 It will generate a PDF file, containing the bargraph with citations per year of the Google Scholar profile indicated as parameter. For instance, the previous command will generate a PDF as [this example](images/2010_2021_RJRodriguez.pdf).
 
+
+Use `-r 0` for horizontal year labels or `--rotation=45` for diagonal labels.
+Negative angles rotate the labels clockwise.
 
 ## License
 

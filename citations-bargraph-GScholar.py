@@ -49,8 +49,9 @@ script_name = os.path.basename(__file__)
 
 GSCHOLAR_ID=''
 GSCHOLAR_URL="https://scholar.google.es/citations?user="
+DEFAULT_ROTATION = 90
 
-help_text = f'''usage: {script_name} [-h] [-f FILENAME] [-s start_year] [-e end_year] [-u GSCHOLAR_URL] GSCHOLAR_ID
+help_text = f'''usage: {script_name} [-h] [-f FILENAME] [-s start_year] [-e end_year] [-r degrees] [-u GSCHOLAR_URL] GSCHOLAR_ID
 Gets the citation bargraph of a Google Scholar profile
 
 
@@ -63,6 +64,8 @@ Options:
             Init year of the bargraph
     -e, --year-end=2021
             End year of the bargraph
+    -r, --rotation=DEGREES
+            Rotate the year labels counterclockwise in degrees (default: {DEFAULT_ROTATION}).
     -u, --gscholar-url={GSCHOLAR_URL}
             Google Scholar URL. If it changes, you can use it this parameter
 '''
@@ -76,11 +79,13 @@ def main(argv):
     filename = ''
     year_start = -1
     year_end = -1
+    rotation = DEFAULT_ROTATION
     gscholar_url = GSCHOLAR_URL
     gscholar_id = GSCHOLAR_ID
 
     try:
-        opts, _args = getopt.getopt(argv, "e:f:hs:u:",["year-end=", "filename=", "help", "year-start=", "gscholar-url="])
+        opts, _args = getopt.getopt(argv, "e:f:hr:s:u:", [
+            "year-end=", "filename=", "help", "rotation=", "year-start=", "gscholar-url="])
     except getopt.GetoptError as e:
         logger.error(e)
         usage_error(2)
@@ -93,12 +98,19 @@ def main(argv):
                 year_start = int(arg)
             elif opt in ("-e", "--year-end"):
                 year_end = int(arg)
+            elif opt in ("-r", "--rotation"):
+                rotation = float(arg)
+                if not np.isfinite(rotation):
+                    raise ValueError
             elif opt in ("-f", "--filename"):
                 filename = arg
             elif opt in ("-u", "--gscholar-url"):
                 gscholar_url = arg
     except ValueError:
-        logger.error('Years must be integer values')
+        if opt in ("-r", "--rotation"):
+            logger.error('Rotation must be a finite number of degrees')
+        else:
+            logger.error('Years must be integer values')
         usage_error(2)
 
     try:
@@ -131,7 +143,9 @@ def main(argv):
     cit_years = cit_years[idx_start:idx_end]
 
     cit_summary = get_citation_summary(soup)
-    generate_citation_bargraph(filename, years=years, cit_years=cit_years, name=researcher_name, university=researcher_affiliation, summary=cit_summary, gscholar_id=gscholar_id)
+    generate_citation_bargraph(filename, years=years, cit_years=cit_years, name=researcher_name,
+                               university=researcher_affiliation, summary=cit_summary,
+                               gscholar_id=gscholar_id, rotation=rotation)
 
 
 # This data was created by using the curl method explained above
@@ -237,7 +251,8 @@ def get_affiliation(soup: BeautifulSoup) -> str:
         return ''
     return _div.a.text if _div.a is not None else _div.text
 
-def generate_citation_bargraph(filename, years: list, cit_years: list, name: str, university: str, summary: list, gscholar_id: str):
+def generate_citation_bargraph(filename, years: list, cit_years: list, name: str, university: str,
+                               summary: list, gscholar_id: str, rotation: float = DEFAULT_ROTATION):
     x = np.arange(len(years))  # the label locations
     width = 0.5  # the width of the bars
 
@@ -261,7 +276,16 @@ def generate_citation_bargraph(filename, years: list, cit_years: list, name: str
                         ')\n' + summary_str
                  )
     ax.set_xticks(x)
-    ax.set_xticklabels(years, rotation=90)
+    label_kwargs = {}
+    if rotation % 90:
+        # Anchor the end of each diagonal label nearest the axis to its tick.
+        label_kwargs = {
+            'ha': 'right' if rotation % 360 < 180 else 'left',
+            # Upside-down labels: keep the text body below the anchor, off the axis.
+            'va': 'bottom' if 90 < rotation % 360 < 270 else 'top',
+            'rotation_mode': 'anchor',
+        }
+    ax.set_xticklabels(years, rotation=rotation, **label_kwargs)
 
     autolabel(ax, rects1)
     fig.tight_layout()

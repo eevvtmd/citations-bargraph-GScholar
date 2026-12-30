@@ -40,9 +40,15 @@ $ python3 citations-bargraph-GScholar.py HlQC1OcAAAAJ
 
 It will generate a PDF file, containing the bargraph with citations per year of the Google Scholar profile indicated as parameter. For instance, the previous command will generate a PDF as [this example](images/2010_2021_RJRodriguez.pdf).
 
+### Rotating the year labels
 
-Use `-r 0` for horizontal year labels or `--rotation=45` for diagonal labels.
-Negative angles rotate the labels clockwise.
+By default, the year labels are drawn vertically (90 degrees). Use `-r`/`--rotation` to set another angle, in degrees counterclockwise:
+
+```
+$ python3 citations-bargraph-GScholar.py -r 45 HlQC1OcAAAAJ
+```
+
+This command draws diagonal year labels, each anchored to its tick. Use `-r 0` for horizontal labels. Negative angles rotate the labels clockwise (for instance, `--rotation=-45`).
 
 ## License
 

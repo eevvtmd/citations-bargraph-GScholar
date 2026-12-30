@@ -1,0 +1,25 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unittest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Smoke test
+        run: python citations-bargraph-GScholar.py --help
+      # unittest exits with status 5 when no tests are found (Python 3.12+)
+      - name: Unit tests
+        if: hashFiles('**/test_*.py') != ''
+        run: python -m unittest -v

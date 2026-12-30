@@ -48,7 +48,7 @@ By default, the year labels are drawn vertically (90 degrees). Use `-r`/`--rotat
 $ python3 citations-bargraph-GScholar.py -r 45 HlQC1OcAAAAJ
 ```
 
-This command draws diagonal year labels, each anchored to its tick. Use `-r 0` for horizontal labels. Negative angles rotate the labels clockwise (for instance, `--rotation=-45`).
+This command draws diagonal year labels, each anchored to its tick, as in [this example](images/2012_2026_RJRodriguez_rotation45.pdf). Use `-r 0` for horizontal labels. Negative angles rotate the labels clockwise (for instance, `--rotation=-45`).
 
 ## License
 

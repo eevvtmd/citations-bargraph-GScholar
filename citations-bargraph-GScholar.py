@@ -65,7 +65,7 @@ Options:
     -e, --year-end=2021
             End year of the bargraph
     -l, --last-5-years
-            Plot only the last 5 years of citations (cannot be combined with -s/--year-start or -e/--year-end).
+            Plot the last 5 complete years plus the current year, as in Google Scholar's 'Since YYYY' column (cannot be combined with -s/--year-start or -e/--year-end).
     -r, --rotation=DEGREES
             Rotate the year labels counterclockwise in degrees (default: {DEFAULT_ROTATION}).
     -u, --gscholar-url={GSCHOLAR_URL}
@@ -79,8 +79,8 @@ def usage_error(exit_code=0):
 def main(argv):
     logging.basicConfig(level=default_log_level)
     filename = ''
-    year_start = -1
-    year_end = -1
+    year_start = None
+    year_end = None
     last_5_years = False
     rotation = DEFAULT_ROTATION
     gscholar_url = GSCHOLAR_URL
@@ -118,7 +118,7 @@ def main(argv):
             logger.error('Years must be integer values')
         usage_error(2)
 
-    if last_5_years and (year_start != -1 or year_end != -1):
+    if last_5_years and (year_start is not None or year_end is not None):
         logger.error('Option --last-5-years cannot be combined with --year-start or --year-end')
         usage_error(2)
 
@@ -133,12 +133,12 @@ def main(argv):
     researcher_affiliation = get_affiliation(soup)
 
     if last_5_years:
-        year_start = years[-5] if len(years) >= 5 else years[0]
+        year_start = years[-6] if len(years) >= 6 else years[0]
         year_end = years[-1]
     else:
-        if year_start == -1:
+        if year_start is None:
             year_start = years[0]
-        if year_end == -1:
+        if year_end is None:
             year_end = years[-1]
 
     if filename == '':

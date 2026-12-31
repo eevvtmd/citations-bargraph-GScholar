@@ -28,7 +28,7 @@ Options:
     -e, --year-end=2021
             End year of the bargraph
     -l, --last-5-years
-            Plot only the last 5 years of citations (cannot be combined with -s/--year-start or -e/--year-end).
+            Plot the last 5 complete years plus the current year, as in Google Scholar's 'Since YYYY' column (cannot be combined with -s/--year-start or -e/--year-end).
     -r, --rotation=DEGREES
             Rotate the year labels counterclockwise in degrees (default: 90).
     -u, --gscholar-url=https://scholar.google.es/citations?user=
@@ -54,13 +54,13 @@ This command draws diagonal year labels, each anchored to its tick, as in [this 
 
 ### Plotting only the last 5 years
 
-Use `-l`/`--last-5-years` to plot only the last 5 years of citations directly:
+Use `-l`/`--last-5-years` to plot the last 5 complete years plus the current year (matching Google Scholar's "Since YYYY" column and keeping the 5-year average in the title):
 
 ```
 $ python3 citations-bargraph-GScholar.py -l HlQC1OcAAAAJ
 ```
 
-If the profile has fewer than 5 years of citation data, all available years are plotted. This option cannot be combined with `-s`/`--year-start` or `-e`/`--year-end`.
+If the profile has fewer than 6 years of citation data, all available years are plotted. This option cannot be combined with `-s`/`--year-start` or `-e`/`--year-end`.
 
 ## License
 
